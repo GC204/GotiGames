@@ -1,0 +1,43 @@
+# ============================================================================
+# GotiGames — root .gitignore
+# Godot Android game repository
+# ============================================================================
+
+# --- Godot editor / project caches ---
+.import/
+.godot/
+*.translation
+*.import
+
+# --- Godot build / export artifacts ---
+build/
+build-android/
+*.apk
+*.aab
+*.pck
+export_presets.cfg
+export_presets_*.cfg
+
+# --- Mono / C# (if you switch to .NET later) ---
+*.csproj
+*.sln
+*.userprefs
+*.Godot/
+*.mono/
+bin/
+obj/
+
+# --- Python / tooling ---
+__pycache__/
+*.pyc
+*.pyo
+
+# --- OS noise ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- IDE ---
+.vscode/
+.idea/
+*.code-workspace
