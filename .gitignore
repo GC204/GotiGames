@@ -8,6 +8,7 @@
 .godot/
 *.translation
 *.import
+*.uid
 
 # --- Godot build / export artifacts ---
 build/
