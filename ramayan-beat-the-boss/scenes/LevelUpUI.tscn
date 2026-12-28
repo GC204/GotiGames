@@ -1,0 +1,69 @@
+[gd_scene load_steps=3 format=3 uid="22222222-3333-4444-5555-666666666661"]
+
+[ext_resource type="Script" path="res://scripts/level_up_ui.gd" id="1"]
+
+[node name="LevelUpUI" type="Control"]
+script = ExtResource(1)
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="TextureRect" parent="."]
+expand_mode = 2
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.7)
+
+[node name="LevelLabel" type="Label" parent="."]
+text = "Level 1!"
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -200.0
+offset_top = 80.0
+offset_right = 200.0
+offset_bottom = 80.0
+align = 1
+custom_colors/font_color = Color(1, 0.8, 0.2, 1)
+custom_colors/font_outline_color = Color(0, 0, 0, 1)
+custom_constants/font_outline_size = 2
+custom_constants/font_size = 48
+
+[node name="ChoiceA" type="Button" parent="."]
+text = "Ability A"
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -30.0
+offset_right = -50.0
+offset_bottom = 30.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ChoiceB" type="Button" parent="."]
+text = "Ability B"
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 50.0
+offset_top = -30.0
+offset_right = 250.0
+offset_bottom = 30.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ChoiceC" type="Button" parent="."]
+text = "Ability C"
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = 50.0
+offset_right = 150.0
+offset_bottom = 110.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[connection signal="pressed" node="ChoiceA" caller="." func="_emit_choice" binds=Array("choice_a")]
+[connection signal="pressed" node="ChoiceB" caller="." func="_emit_choice" binds=Array("choice_b")]
+[connection signal="pressed" node="ChoiceC" caller="." func="_emit_choice" binds=Array("choice_c")]

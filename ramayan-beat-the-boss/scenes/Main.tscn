@@ -1,12 +1,17 @@
-[gd_scene load_steps=11 format=3 uid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]
+[gd_scene load_steps=14 format=3 uid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/abilities/bow_shot.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/abilities/fire_arrow.gd" id="10"]
-[ext_resource type="PackedScene" path="res://scenes/Enemy.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/level_up_ui.gd" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_soldier.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_archer.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_brute.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_boss.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/Projectile.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/LevelUpUI.tscn" id="17"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/background.png" id="6"]
 [ext_resource type="AudioStream" path="res://assets/audio/move.wav" id="7"]
@@ -17,8 +22,12 @@ radius = 32.0
 
 [node name="Main" type="Node2D"]
 script = ExtResource(1)
-enemy_scene = ExtResource(3)
+enemy_soldier = ExtResource(12)
+enemy_archer = ExtResource(13)
+enemy_brute = ExtResource(14)
+enemy_boss = ExtResource(15)
 hud_scene = ExtResource(4)
+level_up_ui_scene = ExtResource(17)
 
 [node name="Background" type="Sprite2D" parent="."]
 texture = ExtResource(6)

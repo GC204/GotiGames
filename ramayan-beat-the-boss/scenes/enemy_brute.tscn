@@ -1,0 +1,62 @@
+[gd_scene load_steps=5 format=3 uid="11111111-2222-3333-4444-555555555553"]
+
+[ext_resource type="Script" path="res://scripts/enemy_base.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemy.png" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/spawn.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/hit.wav" id="4"]
+
+[sub_resource type="CircleShape2D" id="0"]
+radius = 32.0
+
+[sub_resource type="SpriteFrames" id="5"]
+animations = [
+	SubResource(6),
+	SubResource(7)
+]
+
+[sub_resource type="Animation" id="6"]
+name = "idle"
+speed = 5.0
+loop = true
+frames = [
+	ExtResource(2)
+]
+
+[sub_resource type="Animation" id="7"]
+name = "run"
+speed = 10.0
+loop = true
+frames = [
+	ExtResource(2)
+]
+
+[node name="Enemy" type="EnemyBase"]
+script = ExtResource(1)
+enemy_type = "brute"
+speed = 60.0
+health = 3.0
+max_health = 3.0
+damage = 25.0
+xp_value = 30
+score_value = 30
+attack_cooldown = 1.2
+attack_range = 40.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+frames = SubResource(5)
+position = Vector2(0, 0)
+offset = Vector2(32, 32)
+playing = true
+autoplay = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0)
+shape = SubResource(0)
+
+[node name="SpawnSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource(3)
+playing = false
+
+[node name="HitSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource(4)
+playing = false
