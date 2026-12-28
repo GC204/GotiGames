@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="eeeeeeee-ffff-0000-1111-222222222222"]
+
+[ext_resource type="Script" path="res://scripts/projectile.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="2"]
+
+[node name="Projectile" type="Area2D"]
+script = ExtResource(1)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource(2)
+position = Vector2(0, 0)
+offset = Vector2(8, 8)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0)
+shape = SubResource(0)
+
+[sub_resource type="CircleShape2D" id="0"]
+radius = 8.0

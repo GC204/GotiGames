@@ -27,14 +27,17 @@ func try_shoot(aim_direction: Vector2) -> bool:
 	# Spawn projectile.
 	if projectile_scene:
 		var projectile = projectile_scene.instantiate()
-		projectile.position = player.position
 		projectile.global_position = player.global_position
-		var dir = aim_direction.normalized()
-		# Store data on projectile for movement.
-		projectile.set("velocity", dir * projectile_speed)
-		projectile.set("damage", projectile_damage * (1.0 + 0.5 * (level - 1)))
-		projectile.set("range", projectile_range)
-		projectile.set("start_pos", player.global_position)
+		projectile.velocity = aim_direction.normalized() * projectile_speed
+		projectile.damage = projectile_damage * (1.0 + 0.5 * (level - 1))
+		projectile.range = projectile_range
+		projectile.start_pos = player.global_position
+		projectile.hit.connect(_on_projectile_hit)
 		get_tree().get_root().add_child(projectile)
 		return true
 	return false
+
+func _on_projectile_hit(target: Node2D, damage: float) -> void:
+	# If the target is an enemy, deal damage.
+	if target.has_method("take_damage"):
+		target.take_damage(damage)
