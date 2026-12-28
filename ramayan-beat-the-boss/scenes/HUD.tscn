@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3 uid="cccccccc-dddd-eeee-ffff-000000000001"]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource(1)
+
+[node name="ScoreLabel" type="Label" parent="."]
+text = "Score: 0"
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 20.0
+offset_bottom = 20.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_colors/font_color = Color(1, 1, 1, 1)
+custom_colors/font_outline_color = Color(0, 0, 0, 1)
+custom_constants/font_outline_size = 2
+
+[node name="MessageLabel" type="Label" parent="."]
+text = ""
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -100.0
+offset_right = 200.0
+offset_bottom = 100.0
+align = 1
+valign = 1
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_colors/font_color = Color(1, 0.2, 0.2, 1)
+custom_colors/font_outline_color = Color(0, 0, 0, 1)
+custom_constants/font_outline_size = 2
+visible = false

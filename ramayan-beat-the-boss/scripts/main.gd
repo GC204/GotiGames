@@ -10,10 +10,15 @@ extends Node2D
 var score: int = 0
 var game_over: bool = false
 
+# Reference to the HUD node.
+var hud: CanvasLayer
+
 func _ready() -> void:
-	# Connect the player's die signal to restart the game.
-	var player: Node2D = get_node("Player")
-	# We don't have a die signal yet; instead we listen via enemy player_hit.
+	# Get references to child nodes.
+	hud = get_node("HUD")
+
+	# Initialize the HUD score display.
+	hud.set_score(score)
 
 	# Start spawning enemies.
 	_spawn_enemy()
@@ -23,17 +28,11 @@ func _ready() -> void:
 	if not game_over:
 		_score_increment()
 
-func _process(delta: float) -> void:
-	if game_over:
-		return
-
-	# Score ticks up slowly while alive.
-	pass
-
 func _score_increment() -> void:
 	if game_over:
 		return
 	score += 1
+	hud.set_score(score)
 	await get_tree().create_timer(1.0).timeout
 	_score_increment()
 
@@ -71,7 +70,15 @@ func _spawn_enemy() -> void:
 
 func _on_player_hit() -> void:
 	game_over = true
+	hud.show_game_over(score)
 	print("Game Over! Final Score: ", score)
-	# Simple game over: reload the main scene after a short delay.
-	await get_tree().create_timer(2.0).timeout
+
+	# Wait for a tap/click to restart.
+	var event_tree = get_tree()
+	var timer := event_tree.create_timer(2.0)
+	await timer.timeout
+	# After the delay, wait for any input then reload.
+	var input_event := await event_tree.process_frame
+	# Simple approach: just reload after a short wait so the player can read.
+	await get_tree().create_timer(3.0).timeout
 	get_tree().reload_current_scene()
