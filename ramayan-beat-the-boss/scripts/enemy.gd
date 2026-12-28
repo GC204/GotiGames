@@ -9,9 +9,21 @@ signal player_hit
 # Reference to the player node, set in _ready.
 var player: Node2D
 
+# Reference to sound nodes.
+var spawn_sound: AudioStreamPlayer
+var hit_sound: AudioStreamPlayer
+
 func _ready() -> void:
 	# Find the player in the scene tree.
 	player = get_node("/root/Main/Player")
+
+	# Find sound nodes.
+	spawn_sound = get_node_or_null("SpawnSound")
+	hit_sound = get_node_or_null("HitSound")
+
+	# Play spawn sound when the enemy appears.
+	if spawn_sound:
+		spawn_sound.play()
 
 	# Detect when something touches the enemy.
 	body_entered.connect(_on_body_entered)
@@ -25,5 +37,7 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	# If the player touched us, signal game over and remove this enemy.
 	if body.name == "Player":
+		if hit_sound:
+			hit_sound.play()
 		player_hit.emit()
 		queue_free()

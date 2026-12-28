@@ -9,9 +9,27 @@ var velocity_input: Vector2 = Vector2.ZERO
 # Keep a reference to the active touch finger (for multi-touch safety).
 var active_touch_id: int = -1
 
+# Reference to the move sound AudioStreamPlayer.
+var move_sound: AudioStreamPlayer
+
+# Whether the player is currently moving (used to gate sound playback).
+var is_moving: bool = false
+
+func _ready() -> void:
+	# Find the move sound node by name.
+	move_sound = get_node_or_null("MoveSound")
+
 func _physics_process(delta: float) -> void:
 	# Build the movement vector from input.
 	velocity_input = _get_input_direction()
+
+	# Track whether we're actually moving this frame.
+	var was_moving = is_moving
+	is_moving = velocity_input.length() > 0
+
+	# Play move sound when movement starts.
+	if is_moving and not was_moving and move_sound:
+		move_sound.play()
 
 	# Apply speed and move.
 	velocity = velocity_input * speed
@@ -20,8 +38,10 @@ func _physics_process(delta: float) -> void:
 	# Clamp to the visible viewport so the player never leaves the screen.
 	position = position.clamp(
 		Vector2.ZERO,
-		Vector2(get_viewport_rect().size.x - get_node("CollisionShape2D").shape.size.x,
-				get_viewport_rect().size.y - get_node("CollisionShape2D").shape.size.y)
+		Vector2(
+			get_viewport_rect().size.x - 32,
+			get_viewport_rect().size.y - 32
+		)
 	)
 
 func _get_input_direction() -> Vector2:
@@ -36,11 +56,6 @@ func _get_input_direction() -> Vector2:
 		dir.x -= 1
 	if Input.is_action_pressed("ui_right"):
 		dir.x += 1
-
-	# --- Touch input (works on Android) ---
-	# We track a single active touch so one finger drives the player.
-	for event in Input.get_pressed_buttons():
-		pass  # not used for touch; we use _input instead below
 
 	# Normalize so diagonal movement isn't faster than axis movement.
 	if dir.length() > 0:

@@ -13,9 +13,13 @@ var game_over: bool = false
 # Reference to the HUD node.
 var hud: CanvasLayer
 
+# Reference to the score sound.
+var score_sound: AudioStreamPlayer
+
 func _ready() -> void:
 	# Get references to child nodes.
 	hud = get_node("HUD")
+	score_sound = get_node_or_null("ScoreSound")
 
 	# Initialize the HUD score display.
 	hud.set_score(score)
@@ -33,6 +37,8 @@ func _score_increment() -> void:
 		return
 	score += 1
 	hud.set_score(score)
+	if score_sound:
+		score_sound.play()
 	await get_tree().create_timer(1.0).timeout
 	_score_increment()
 
@@ -73,12 +79,6 @@ func _on_player_hit() -> void:
 	hud.show_game_over(score)
 	print("Game Over! Final Score: ", score)
 
-	# Wait for a tap/click to restart.
-	var event_tree = get_tree()
-	var timer := event_tree.create_timer(2.0)
-	await timer.timeout
-	# After the delay, wait for any input then reload.
-	var input_event := await event_tree.process_frame
-	# Simple approach: just reload after a short wait so the player can read.
+	# Wait for a short delay then reload the scene.
 	await get_tree().create_timer(3.0).timeout
 	get_tree().reload_current_scene()

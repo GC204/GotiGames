@@ -1,39 +1,47 @@
-[gd_scene load_steps=6 format=3 uid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]
+[gd_scene load_steps=8 format=3 uid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/Enemy.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/background.png" id="8"]
+[ext_resource type="AudioStream" path="res://assets/audio/move.wav" id="6"]
+[ext_resource type="AudioStream" path="res://assets/audio/score.wav" id="7"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource(1)
 enemy_scene = ExtResource(3)
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource(8)
+position = Vector2(400, 300)
 
 [node name="Player" type="CharacterBody2D" parent="."]
 script = ExtResource(2)
 position = Vector2(400, 300)
 rotation = 0.0
 
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+texture = ExtResource(5)
+position = Vector2(0, 0)
+offset = Vector2(32, 32)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 position = Vector2(0, 0)
 rotation = 0.0
 shape = SubResource(0)
 
-[node name="Visual" type="ColorRect" parent="Player"]
-position = Vector2(0, 0)
-size = Vector2(40, 40)
-color = Color(0.2, 0.8, 0.2, 1)
-anchor_left = -1.0
-anchor_top = -1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+[node name="MoveSound" type="AudioStreamPlayer" parent="Player"]
+stream = ExtResource(6)
+playing = false
+
+[node name="ScoreSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource(7)
+playing = false
 
 [node name="HUD" parent="."]
 instance = ExtResource(4)
 
 [sub_resource type="CircleShape2D" id="0"]
-radius = 20.0
+radius = 32.0
