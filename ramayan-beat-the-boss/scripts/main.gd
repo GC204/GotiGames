@@ -3,6 +3,9 @@ extends Node2D
 # The packed Enemy scene, loaded at runtime.
 @export var enemy_scene: PackedScene
 
+# The packed HUD scene, loaded at runtime.
+@export var hud_scene: PackedScene
+
 # How often (in seconds) a new enemy spawns.
 @export var spawn_interval: float = 1.5
 
@@ -17,8 +20,11 @@ var hud: CanvasLayer
 var score_sound: AudioStreamPlayer
 
 func _ready() -> void:
-	# Get references to child nodes.
-	hud = get_node("HUD")
+	# Instantiate the HUD scene from code (more reliable than hand-written .tscn instance refs).
+	hud = hud_scene.instantiate()
+	add_child(hud)
+
+	# Reference to the score sound.
 	score_sound = get_node_or_null("ScoreSound")
 
 	# Initialize the HUD score display.
