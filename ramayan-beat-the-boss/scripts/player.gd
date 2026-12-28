@@ -9,7 +9,7 @@ var velocity_input: Vector2 = Vector2.ZERO
 var max_health: float = 100.0
 @export var damage: float = 10.0
 
-# Aim direction (mouse/touch position)
+# Aim direction (toward nearest enemy or move direction)
 var aim_direction: Vector2 = Vector2(1, 0)
 
 # Ability references
@@ -29,8 +29,8 @@ var shoot_sound: AudioStreamPlayer
 var hit_sound: AudioStreamPlayer
 var level_up_sound: AudioStreamPlayer
 
-# Animation frames
-var last_move_time: float = 0.0
+# AnimatedSprite2D reference
+var animated_sprite: AnimatedSprite2D
 
 func _ready() -> void:
 	# Find progression node.
@@ -52,6 +52,9 @@ func _ready() -> void:
 	shoot_sound = get_node_or_null("ShootSound")
 	hit_sound = get_node_or_null("HitSound")
 	level_up_sound = get_node_or_null("LevelUpSound")
+
+	# Find animated sprite for animation control.
+	animated_sprite = get_node_or_null("AnimatedSprite2D")
 
 	max_health = health
 
@@ -98,9 +101,31 @@ func _physics_process(delta: float) -> void:
 			if shoot_sound:
 				shoot_sound.play()
 
-		# If fire arrow is active, mark next shot as fire.
-		if fire_arrow and fire_arrow.is_ready() and next_shot_fire == false:
-			pass  # Fire arrow handled via set_next_shot_fire
+	# Update animation state.
+	_update_animation()
+
+func _update_animation() -> void:
+	if not animated_sprite:
+		return
+
+	# Determine animation based on movement.
+	if velocity_input.length() > 0:
+		if not animated_sprite.playing or animated_sprite.animation != "run":
+			animated_sprite.play("run")
+		# Flip sprite based on movement direction.
+		if velocity_input.x < 0:
+			animated_sprite.flip_h = true
+		elif velocity_input.x > 0:
+			animated_sprite.flip_h = false
+	else:
+		if not animated_sprite.playing or animated_sprite.animation != "idle":
+			animated_sprite.play("idle")
+
+	# Flip based on aim direction for aiming.
+	if aim_direction.x < 0:
+		animated_sprite.flip_h = true
+	elif aim_direction.x > 0:
+		animated_sprite.flip_h = false
 
 func _aim_at_nearest_enemy() -> void:
 	# Find nearest enemy to aim at.

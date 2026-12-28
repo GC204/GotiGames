@@ -29,10 +29,12 @@ script = ExtResource(2)
 position = Vector2(400, 300)
 rotation = 0.0
 
-[node name="Sprite2D" type="Sprite2D" parent="Player"]
-texture = ExtResource(5)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Player"]
+frames = SubResource(1)
 position = Vector2(0, 0)
 offset = Vector2(32, 32)
+playing = true
+autoplay = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
 position = Vector2(0, 0)
@@ -65,3 +67,25 @@ playing = false
 [node name="LevelUpSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource(8)
 playing = false
+
+[sub_resource type="SpriteFrames" id="1"]
+animations = [
+	SubResource(2),
+	SubResource(3)
+]
+
+[sub_resource type="Animation" id="2"]
+name = "idle"
+speed = 5.0
+loop = true
+frames = [
+	ExtResource(5)
+]
+
+[sub_resource type="Animation" id="3"]
+name = "run"
+speed = 10.0
+loop = true
+frames = [
+	ExtResource(5)
+]

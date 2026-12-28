@@ -43,6 +43,14 @@ func _physics_process(delta: float) -> void:
 		var direction = (player.position - position).normalized()
 		position += direction * speed * delta
 
+		# Flip sprite to face movement direction.
+	var animated_sprite = get_node_or_null("AnimatedSprite2D")
+	if animated_sprite:
+		if direction.x < 0:
+			animated_sprite.flip_h = true
+		elif direction.x > 0:
+			animated_sprite.flip_h = false
+
 func _on_body_entered(body: Node2D) -> void:
 	# If the player touched us, signal game over and remove this enemy.
 	if body.name == "Player":
