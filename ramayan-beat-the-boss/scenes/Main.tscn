@@ -1,7 +1,9 @@
-[gd_scene load_steps=9 format=3 uid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]
+[gd_scene load_steps=11 format=3 uid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/bow_shot.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/abilities/fire_arrow.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/Enemy.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="5"]
@@ -36,10 +38,28 @@ position = Vector2(0, 0)
 rotation = 0.0
 shape = SubResource(0)
 
-[node name="MoveSound" type="AudioStreamPlayer" parent="Player"]
+[node name="BowShot" type="BowShot" parent="Player"]
+script = ExtResource(9)
+ability_name = "Bow Shot"
+cooldown = 0.5
+level = 1
+max_level = 3
+
+[node name="FireArrow" type="FireArrow" parent="Player"]
+script = ExtResource(10)
+ability_name = "Fire Arrow"
+cooldown = 5.0
+level = 1
+max_level = 3
+
+[node name="ShootSound" type="AudioStreamPlayer" parent="Player"]
 stream = ExtResource(7)
 playing = false
 
-[node name="ScoreSound" type="AudioStreamPlayer" parent="."]
+[node name="HitSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource(8)
+playing = false
+
+[node name="LevelUpSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource(8)
 playing = false

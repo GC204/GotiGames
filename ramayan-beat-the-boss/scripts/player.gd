@@ -1,84 +1,178 @@
 extends CharacterBody2D
 
-# How many pixels per second the player moves.
+# Movement
 @export var speed: float = 300.0
-
-# Current movement direction, set by input each frame.
 var velocity_input: Vector2 = Vector2.ZERO
 
-# Keep a reference to the active touch finger (for multi-touch safety).
-var active_touch_id: int = -1
+# Combat
+@export var health: float = 100.0
+var max_health: float = 100.0
+@export var damage: float = 10.0
 
-# Reference to the move sound AudioStreamPlayer.
-var move_sound: AudioStreamPlayer
+# Aim direction (mouse/touch position)
+var aim_direction: Vector2 = Vector2(1, 0)
 
-# Whether the player is currently moving (used to gate sound playback).
-var is_moving: bool = false
+# Ability references
+var bow_shot: BowShot
+var fire_arrow: FireArrow
+var next_shot_fire: bool = false
+
+# Progression reference
+var progression: Progression
+
+# Touch/click target for movement
+var move_target: Vector2 = Vector2.ZERO
+var is_touch_moving: bool = false
+
+# Sound
+var shoot_sound: AudioStreamPlayer
+var hit_sound: AudioStreamPlayer
+var level_up_sound: AudioStreamPlayer
+
+# Animation frames
+var last_move_time: float = 0.0
 
 func _ready() -> void:
-	# Find the move sound node by name.
-	move_sound = get_node_or_null("MoveSound")
+	# Find progression node.
+	progression = get_node_or_null("/root/Main/Progression")
+	if progression:
+		progression.level_up.connect(_on_level_up)
+		progression.xp_changed.connect(_on_xp_changed)
+		_apply_stats(progression.get_level())
+
+	# Find ability nodes.
+	bow_shot = get_node_or_null("BowShot")
+	fire_arrow = get_node_or_null("FireArrow")
+	if bow_shot:
+		bow_shot.player = self
+	if fire_arrow:
+		fire_arrow.player = self
+
+	# Find sound nodes.
+	shoot_sound = get_node_or_null("ShootSound")
+	hit_sound = get_node_or_null("HitSound")
+	level_up_sound = get_node_or_null("LevelUpSound")
+
+	max_health = health
 
 func _physics_process(delta: float) -> void:
-	# Build the movement vector from input.
-	velocity_input = _get_input_direction()
+	# Build movement direction.
+	var move_dir: Vector2 = Vector2.ZERO
 
-	# Track whether we're actually moving this frame.
-	var was_moving = is_moving
-	is_moving = velocity_input.length() > 0
+	# Keyboard input (PC testing).
+	if Input.is_action_pressed("ui_up"):
+		move_dir.y -= 1
+	if Input.is_action_pressed("ui_down"):
+		move_dir.y += 1
+	if Input.is_action_pressed("ui_left"):
+		move_dir.x -= 1
+	if Input.is_action_pressed("ui_right"):
+		move_dir.x += 1
 
-	# Play move sound when movement starts.
-	if is_moving and not was_moving and move_sound:
-		move_sound.play()
+	# Touch/drag movement target.
+	if is_touch_moving:
+		var to_target = move_target - position
+		if to_target.length() > 10:
+			move_dir = to_target.normalized()
 
-	# Apply speed and move.
-	velocity = velocity_input * speed
+	# Normalize diagonal movement.
+	if move_dir.length() > 0:
+		move_dir = move_dir.normalized()
+
+	velocity_input = move_dir
+	velocity = move_dir * speed
 	move_and_slide()
 
-	# Clamp to the visible viewport so the player never leaves the screen.
+	# Clamp to screen bounds.
 	position = position.clamp(
 		Vector2.ZERO,
-		Vector2(
-			get_viewport_rect().size.x - 32,
-			get_viewport_rect().size.y - 32
-		)
+		Vector2(get_viewport_rect().size.x - 32, get_viewport_rect().size.y - 32)
 	)
 
-func _get_input_direction() -> Vector2:
-	var dir: Vector2 = Vector2.ZERO
+	# Auto-aim: aim toward nearest enemy or last move direction.
+	_aim_at_nearest_enemy()
 
-	# --- Keyboard / gamepad (works on PC for testing) ---
-	if Input.is_action_pressed("ui_up"):
-		dir.y -= 1
-	if Input.is_action_pressed("ui_down"):
-		dir.y += 1
-	if Input.is_action_pressed("ui_left"):
-		dir.x -= 1
-	if Input.is_action_pressed("ui_right"):
-		dir.x += 1
+	# Auto-shoot with bow.
+	if bow_shot and bow_shot.is_ready():
+		if bow_shot.try_shoot(aim_direction):
+			if shoot_sound:
+				shoot_sound.play()
 
-	# Normalize so diagonal movement isn't faster than axis movement.
-	if dir.length() > 0:
-		dir = dir.normalized()
+		# If fire arrow is active, mark next shot as fire.
+		if fire_arrow and fire_arrow.is_ready() and next_shot_fire == false:
+			pass  # Fire arrow handled via set_next_shot_fire
 
-	return dir
+func _aim_at_nearest_enemy() -> void:
+	# Find nearest enemy to aim at.
+	var nearest: Node2D = null
+	var nearest_dist: float = 10000.0
 
-# Handle touch events directly so Android tap/drag moves the player.
+	for child in get_tree().get_root().get_children():
+		if child.name == "Enemy" and child.is_inside_tree():
+			var dist = position.distance_to(child.global_position)
+			if dist < nearest_dist:
+				nearest_dist = dist
+				nearest = child
+
+	if nearest:
+		aim_direction = (nearest.global_position - position).normalized()
+	elif velocity_input.length() > 0:
+		aim_direction = velocity_input
+
 func _input(event: InputEvent) -> void:
+	# Touch controls.
 	if event is InputEventScreenTouch:
-		if event.pressed and active_touch_id == -1:
-			# A new finger touched the screen — claim it.
-			active_touch_id = event.index
-			position = event.position
-		elif not event.pressed and event.index == active_touch_id:
-			# The tracked finger was released — clear it.
-			active_touch_id = -1
+		if event.pressed:
+			move_target = event.position
+			is_touch_moving = true
+		else:
+			is_touch_moving = false
 
 	if event is InputEventScreenDrag:
-		if event.index == active_touch_id:
-			# Drag moves the player directly under the finger.
-			position = event.position
+		if is_touch_moving:
+			move_target = event.position
 
-func die() -> void:
-	# Called when the player is hit. Placeholder for game-over logic.
+	# Mouse click for movement (PC testing).
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			move_target = event.position
+			is_touch_moving = true
+		else:
+			is_touch_moving = false
+
+func set_next_shot_fire(enabled: bool) -> void:
+	next_shot_fire = enabled
+
+func take_damage(amount: float) -> void:
+	health -= amount
+	if hit_sound:
+		hit_sound.play()
+	if health <= 0:
+		_die()
+
+func _die() -> void:
+	# Emit player hit via group.
+	get_tree().call_group("enemies", "player_hit")
 	queue_free()
+
+func _on_level_up(new_level: int) -> void:
+	_apply_stats(new_level)
+	if level_up_sound:
+		level_up_sound.play()
+	print("Level up! New level: ", new_level)
+
+func _on_xp_changed(current: int, required: int) -> void:
+	# XP bar update handled by HUD.
+	pass
+
+func _apply_stats(level: int) -> void:
+	speed = 300.0 * (1.0 + 0.05 * (level - 1))
+	damage = 10.0 * (1.0 + 0.10 * (level - 1))
+	max_health = 100.0 * (1.0 + 0.10 * (level - 1))
+	health = max_health
+
+func get_health() -> float:
+	return health
+
+func get_max_health() -> float:
+	return max_health

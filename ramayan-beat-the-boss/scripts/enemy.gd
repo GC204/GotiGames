@@ -3,8 +3,17 @@ extends Area2D
 # Emitted when the enemy touches the player.
 signal player_hit
 
+# Emitted when the enemy dies (with XP amount).
+signal enemy_died(xp_amount: int)
+
 # How many pixels per second the enemy chases the player.
 @export var speed: float = 100.0
+
+# XP awarded when this enemy is defeated.
+@export var xp_value: int = 10
+
+# Health.
+@export var health: float = 1.0
 
 # Reference to the player node, set in _ready.
 var player: Node2D
@@ -15,7 +24,7 @@ var hit_sound: AudioStreamPlayer
 
 func _ready() -> void:
 	# Find the player in the scene tree.
-	player = get_node("/root/Main/Player")
+	player = get_node_or_null("/root/Main/Player")
 
 	# Find sound nodes.
 	spawn_sound = get_node_or_null("SpawnSound")
@@ -41,3 +50,12 @@ func _on_body_entered(body: Node2D) -> void:
 			hit_sound.play()
 		player_hit.emit()
 		queue_free()
+
+func take_damage(amount: float) -> void:
+	health -= amount
+	if health <= 0:
+		_die()
+
+func _die() -> void:
+	enemy_died.emit(xp_value)
+	queue_free()

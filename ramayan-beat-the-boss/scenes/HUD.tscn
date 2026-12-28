@@ -19,6 +19,34 @@ custom_colors/font_color = Color(1, 1, 1, 1)
 custom_colors/font_outline_color = Color(0, 0, 0, 1)
 custom_constants/font_outline_size = 2
 
+[node name="LevelLabel" type="Label" parent="."]
+text = "Level: 1"
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 50.0
+offset_right = 20.0
+offset_bottom = 50.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_colors/font_color = Color(1, 0.8, 0.2, 1)
+custom_colors/font_outline_color = Color(0, 0, 0, 1)
+custom_constants/font_outline_size = 2
+
+[node name="XPLabel" type="Label" parent="."]
+text = "XP: 0 / 50"
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 20.0
+offset_top = 80.0
+offset_right = 20.0
+offset_bottom = 80.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+custom_colors/font_color = Color(0.2, 1, 0.2, 1)
+custom_colors/font_outline_color = Color(0, 0, 0, 1)
+custom_constants/font_outline_size = 2
+
 [node name="MessageLabel" type="Label" parent="."]
 text = ""
 anchor_right = 0.5
