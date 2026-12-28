@@ -1,0 +1,29 @@
+extends Area2D
+
+# Emitted when the enemy touches the player.
+signal player_hit
+
+# How many pixels per second the enemy chases the player.
+@export var speed: float = 100.0
+
+# Reference to the player node, set in _ready.
+var player: Node2D
+
+func _ready() -> void:
+	# Find the player in the scene tree.
+	player = get_node("/root/Main/Player")
+
+	# Detect when something touches the enemy.
+	body_entered.connect(_on_body_entered)
+
+func _physics_process(delta: float) -> void:
+	if player:
+		# Move directly toward the player.
+		var direction = (player.position - position).normalized()
+		position += direction * speed * delta
+
+func _on_body_entered(body: Node2D) -> void:
+	# If the player touched us, signal game over and remove this enemy.
+	if body.name == "Player":
+		player_hit.emit()
+		queue_free()
